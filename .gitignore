@@ -1,0 +1,9 @@
+node_modules/
+functions/node_modules/
+.firebase/
+.env*
+**/.secret.local
+**/*.key.json
+serviceAccount*.json
+PASS.Text
+pass-gate.js

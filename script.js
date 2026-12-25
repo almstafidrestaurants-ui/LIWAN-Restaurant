@@ -9,6 +9,21 @@
     const sections = window.LIWAN_SECTIONS || [];
     const $ = (id) => document.getElementById(id);
     const storageKey = 'liwan-cart-v2';
+    const isNative = /\bLIWANApp\//.test(navigator.userAgent);
+    const nativeMessage = (message) => {
+        if (isNative) { try { window.prompt('liwan:' + message, ''); } catch (_) {} }
+    };
+    let categoryVisitedAt = Date.now();
+    function notifySurface() {
+        if (!isNative) return;
+        nativeMessage('surface:' + (!$('drawer').hidden || document.documentElement.classList.contains('liwan-searching') || !$('home') || $('home').hidden ? 'busy' : 'browse'));
+    }
+    function reportCategoryBreak() {
+        if (Date.now() - categoryVisitedAt >= 20000 && $('drawer').hidden && !document.documentElement.classList.contains('liwan-searching')) {
+            nativeMessage('break');
+        }
+        categoryVisitedAt = Date.now();
+    }
 
     const baseProducts = sections.flatMap((section) => {
         return section.items.map((item) => ({
@@ -104,6 +119,7 @@
         const count = Object.values(cart).reduce((sum, quantity) => sum + quantity, 0);
         $('cartCount').textContent = count;
         $('cartCount').hidden = count === 0;
+        nativeMessage('cart:' + count);
     }
 
     function saveCart() {
@@ -132,9 +148,11 @@
             button.type = 'button';
 
             button.addEventListener('click', () => {
+                const changed = activeSection !== section.id;
                 activeSection = section.id;
                 $('search').value = '';
                 renderMenu();
+                if (changed) reportCategoryBreak();
             });
 
             container.appendChild(button);
@@ -344,11 +362,13 @@
         $('drawer').hidden = false;
         document.body.classList.add('cart-is-open');
         renderCart();
+        notifySurface();
     }
 
     function closeCart() {
         $('drawer').hidden = true;
         document.body.classList.remove('cart-is-open');
+        notifySurface();
     }
 
     /* =========================================
@@ -499,6 +519,7 @@
         updateCartBadge();
         window.scrollTo(0, 0);
         updateReadingProgress();
+        notifySurface();
     }
 
     // Slim scroll indicator makes long menus easier to navigate.
@@ -536,8 +557,60 @@
         });
     }
 
+    // Bridge used by the customer's native navigation. No credentials or arbitrary commands.
+    function endSearch() {
+        const hadQuery = $('search').value.trim().length > 0;
+        $('search').blur();
+        $('search').value = '';
+        document.documentElement.classList.remove('liwan-searching');
+        renderMenu();
+        notifySurface();
+        return hadQuery;
+    }
+    window.LIWAN_NAV = {
+        menu() {
+            if ($('home').hidden) showHome();
+            if (!$('drawer').hidden) closeCart();
+            hideMenuPanel();
+            endSearch();
+            $('tabs').scrollIntoView({ block: 'start', behavior: reducedMotion ? 'auto' : 'smooth' });
+            return true;
+        },
+        search() {
+            if ($('home').hidden) showHome();
+            if (!$('drawer').hidden) closeCart();
+            document.documentElement.classList.add('liwan-searching');
+            notifySurface();
+            $('search').scrollIntoView({ block: 'center', behavior: 'auto' });
+            $('search').focus();
+            return true;
+        },
+        cart() {
+            if ($('home').hidden) showHome();
+            hideMenuPanel();
+            $('search').blur();
+            openCart();
+            return true;
+        },
+        back() {
+            if (!$('drawer').hidden) { closeCart(); return true; }
+            if (document.documentElement.classList.contains('liwan-searching')) {
+                endSearch(); return true;
+            }
+            if (!menuPanel.hidden) { hideMenuPanel(); return true; }
+            return false;
+        },
+        ready() { updateCartBadge(); notifySurface(); return true; }
+    };
+    const openLink = $('liwanOpen');
+    if (!isNative && /Android/i.test(navigator.userAgent)) {
+        const store = 'https://play.google.com/store/apps/details?id=com.Almstafid.liwanresturant';
+        openLink.href = 'intent://almstafidrestaurants-ui.github.io/LIWAN-Restaurant/#Intent;scheme=https;package=com.Almstafid.liwanresturant;S.browser_fallback_url=' + encodeURIComponent(store) + ';end';
+        openLink.hidden = false;
+    }
+
     $('explore').addEventListener('click', showHome);
-    splashTimer = setTimeout(showHome, 2600);
+    if (isNative) showHome(); else splashTimer = setTimeout(showHome, 2600);
     updateCartBadge();
 
     window.LIWAN_TEST = {

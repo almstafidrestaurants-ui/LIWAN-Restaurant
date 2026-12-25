@@ -7,7 +7,7 @@ const sections = [
       {
         "id": "s1-1",
         "name": "لحم شقف غنم مشوي",
-        "price": 22,
+        "price": 25,
         "image": "images/menu/Grilled lamb chunks.webp"
       },
       {

@@ -1674,3 +1674,36 @@ body.cart-is-open { overflow: hidden; }
 }
 /* Optional description for custom products; original layout remains unchanged. */
 .item-description{display:block;color:#c8c9bc;font-size:12px;line-height:1.65;margin-top:5px}
+
+
+/* Release 15: customer app promotion + native navigation handshake. */
+.liwan-install {
+    position: fixed; z-index: 35; bottom: max(12px, env(safe-area-inset-bottom));
+    left: 50%; transform: translateX(-50%); width: min(calc(100% - 24px), 400px);
+    display: flex; align-items: center; gap: 8px; padding: 10px;
+    background: linear-gradient(135deg,#142a21,#0a1813);
+    border: 1px solid #ad874c; border-radius: 18px; box-shadow: 0 12px 36px #0009;
+    box-sizing: border-box;
+}
+.liwan-install img { width: 40px; height: 40px; object-fit: contain; flex: 0 0 auto; }
+.liwan-install-title { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.45; }
+.liwan-install-title strong { color: #f5e4c5; font-size: 13px; white-space: nowrap; }
+.liwan-install-title small { color: #c8b997; font-size: 10px; }
+.liwan-install a { font-size: 12px; text-decoration: none; font-weight: 800; padding: 10px 11px; border-radius: 10px; white-space: nowrap; text-align: center; }
+.liwan-install .liwan-open { border: 1px solid #b99253; color: #f2cc83; }
+.liwan-install .liwan-download { background: linear-gradient(145deg,#f6d991,#c19954); color: #14221a; }
+.liwan-install a[hidden] { display: none !important; }
+.cart-is-open .liwan-install, html.liwan-app .liwan-install { display: none !important; }
+html:not(.liwan-app) #home:not([hidden]) { padding-bottom: 85px; }
+html.liwan-app #menuToggle,
+html.liwan-app #menuPanel,
+html.liwan-app #cartTop,
+html.liwan-app:not(.liwan-searching) #home .search-wrap { display: none !important; }
+html.liwan-app .header { height: 76px; }
+html.liwan-app .header-logo { height: 70px; }
+@media(max-width:360px) {
+  .liwan-install { gap: 6px; padding: 8px; }
+  .liwan-install img { width:34px; height:34px; }
+  .liwan-install-title small { display: none; }
+  .liwan-install a { padding: 10px 8px; font-size: 11px; }
+}

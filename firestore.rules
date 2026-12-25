@@ -51,6 +51,37 @@ service cloud.firestore {
         && request.resource.data.updatedBy == request.auth.uid;
       allow delete: if isOwner() && itemId.matches('^new-[A-Za-z0-9]{20}$');
     }
+    // Existing products: edited name, description, optional image URL/path.
+    match /menuOverrides/{productId} {
+      allow read: if true;
+      function validOverride(d) {
+        return d.keys().hasOnly(['name','image','description','updatedAt','updatedBy'])
+          && d.keys().hasAll(['name','image','description','updatedAt','updatedBy'])
+          && d.name is string && d.name.size() > 0 && d.name.size() <= 120
+          && d.description is string && d.description.size() <= 250
+          && d.image is string && d.image.size() <= 400
+          && (d.image == '' || d.image.matches('^https://[^ ]+$') || d.image.matches('^images/[A-Za-z0-9_./%() -]+$'))
+          && d.updatedAt == request.time && d.updatedBy == request.auth.uid;
+      }
+      allow create, update: if isOwner() && productId.matches('^s[1-9]-[0-9]+$')
+        && validOverride(request.resource.data);
+      allow delete: if isOwner();
+    }
+    // Small JPEG images picked from the phone gallery and compressed in-browser.
+    // Uses Firestore (Spark), not Firebase Storage (which requires Blaze).
+    match /menuPhotos/{productId} {
+      allow read: if true;
+      allow create, update: if isOwner()
+        && (productId.matches('^s[1-9]-[0-9]+$') || productId.matches('^new-[A-Za-z0-9]{20}$'))
+        && request.resource.data.keys().hasOnly(['data','updatedAt','updatedBy'])
+        && request.resource.data.keys().hasAll(['data','updatedAt','updatedBy'])
+        && request.resource.data.data is string
+        && request.resource.data.data.size() <= 120000
+        && request.resource.data.data.matches('^data:image/jpeg;base64,[A-Za-z0-9+/=]+$')
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.updatedBy == request.auth.uid;
+      allow delete: if isOwner();
+    }
     match /priceHistory/{historyId} {
       allow read: if isOwner();
       allow create: if isOwner()

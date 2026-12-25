@@ -11,7 +11,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
   <link rel="preload" as="image" href="images/welcome.webp" fetchpriority="high"/>
   <link rel="preload" as="image" href="images/logo.png"/>
-  <link href="style.css" rel="stylesheet"/>
+  <script>if (/\bLIWANApp\//.test(navigator.userAgent)) document.documentElement.classList.add("liwan-app");</script>
+  <link href="style.css?v=15" rel="stylesheet"/>
   <script defer="" src="menu-data.js">
   </script>
   <script defer src="https://www.gstatic.com/firebasejs/13.1.0/firebase-app-compat.js"></script>
@@ -19,7 +20,7 @@
   <script defer src="https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore-compat.js"></script>
   <script defer src="firebase-config.js"></script>
   <script defer src="liwan-sync.js"></script>
-  <script defer="" src="script.js">
+  <script defer="" src="script.js?v=15">
   </script>
  </head>
  <body>
@@ -105,6 +106,12 @@
     <div aria-live="polite" class="toast" hidden="" id="toast" role="status">
      ✓ تمّت الإضافة إلى سلة المشتريات
     </div>
+    <aside class="liwan-install" id="liwanInstall" aria-label="تطبيق ليوان">
+     <img src="images/logo.png" alt="" width="42" height="42" decoding="async"/>
+     <div class="liwan-install-title"><strong>تطبيق LIWAN</strong><small>منيو ليوان على هاتفك</small></div>
+     <a id="liwanOpen" class="liwan-open" hidden>فتح</a>
+     <a class="liwan-download" href="https://play.google.com/store/apps/details?id=com.Almstafid.liwanresturant" target="_blank" rel="noopener noreferrer">تحميل التطبيق</a>
+    </aside>
    </section>
    <div class="drawer" hidden="" id="drawer">
     <div class="drawer-shade" id="shade">
